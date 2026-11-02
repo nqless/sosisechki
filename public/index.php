@@ -18,6 +18,15 @@ switch ($action) {
     case 'statistics':
         $controller->statistics();
         break;
+     case 'indexProd':
+            $productController-›index();
+        break;
+    case 'showProd':
+            $productController-›show();
+        break;
+    case 'createProd':
+            $productController-›create();
+        break;
     default:
         http_response_code(404);
         echo 'Страница не найдена';
