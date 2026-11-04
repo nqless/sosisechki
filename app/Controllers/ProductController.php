@@ -12,45 +12,41 @@ class ProductController
     public function show(): void
     {
         $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-        $products = $id ? products::find((int) $id) : null;
+        $product = $id ? Product::find((int)$id) : null;
+
+        if ($product === null) {
+            http_response_code(404);
+            echo 'Товар не найден';
+            return;
+        }
+
         require __DIR__ . '/../Views/products/show.php';
     }
 
     public function create(): void
     {
         $errors = [];
-        $name = '';
         $title = '';
         $price = '';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $name = trim($_POST['name'] ?? '');
             $title = trim($_POST['title'] ?? '');
             $price = trim($_POST['price'] ?? '');
 
-            if ($name === '') {
-                $errors[] = 'Укажите имя товара.';
+            if ($title === '') {
+                $errors[] = 'Наименование не может быть пустым.';
             }
-            if (!filter_var($title, FILTER_VALIDATE_EMAIL)) {
-                $errors[] = 'Укажите корректное название товара.';
+            if (!is_numeric($price) || (float)$price < 0) {
+                $errors[] = 'Цена должна быть числом больше либо равным нулю.';
             }
 
             if (!$errors) {
-                Student::create($name, $title);
-                header('Location: index.php');
+                Product::create($title, (float)$price);
+                header('Location: index.php?action=indexProd');
                 exit;
             }
         }
 
         require __DIR__ . '/../Views/products/create.php';
     }
-
-    public function statistics(): void
-    {
-        $products = Product::all();
-        $totalProducts = count($products);
-        require __DIR__ . '/../Views/products/statistics.php';
-    }
-    
 }
-

@@ -5,14 +5,14 @@ class Product
 {
     public static function all(): array
     {
-        $sql = 'SELECT id, name, title FROM price ORDER BY id DESC';
+        $sql = 'SELECT id, title, price FROM products ORDER BY id DESC';
         return Database::connection()->query($sql)->fetchAll();
     }
 
     public static function find(int $id): ?array
     {
         $stmt = Database::connection()->prepare(
-            'SELECT id, name, title FROM price WHERE id = :id'
+            'SELECT id, title, price FROM products WHERE id = :id'
         );
         $stmt->execute(['id' => $id]);
         $product = $stmt->fetch();
@@ -20,11 +20,11 @@ class Product
         return $product === false ? null : $product;
     }
 
-    public static function create(string $name, string $title): void
+    public static function create(string $title, float $price): void
     {
         $stmt = Database::connection()->prepare(
-            'INSERT INTO products (name, title) VALUES (:name, :title)'
+            'INSERT INTO products (title, price) VALUES (:title, :price)'
         );
-        $stmt->execute(['name' => $name, 'title' => $title]);
+        $stmt->execute(['title' => $title, 'price' => $price]);
     }
 }
