@@ -1,19 +1,31 @@
 <?php
-require_once __DIR__ . '/../Models/Student.php';
 
-class StudentController
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Repositories\UserRepository;
+
+final class StudentController
 {
+    public function __construct(private UserRepository $users) {}
+
     public function index(): void
     {
-        $students = Student::all();
-        require __DIR__ . '/../Views/students/index.php';
+        $students = $this->users->findAll();
+
+        require APP_ROOT . '/app/Views/students/index.php';
     }
 
-    public function show(): void
+    public function show(int $id): void
     {
-        $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-        $student = $id ? Student::find((int) $id) : null;
-        require __DIR__ . '/../Views/students/show.php';
+        $student = $this->users->findById($id);
+
+        if ($student === null) {
+            http_response_code(404);
+        }
+
+        require APP_ROOT . '/app/Views/students/show.php';
     }
 
     public function create(): void
@@ -23,8 +35,8 @@ class StudentController
         $email = '';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $name = trim($_POST['name'] ?? '');
-            $email = trim($_POST['email'] ?? '');
+            $name = trim((string) ($_POST['name'] ?? ''));
+            $email = trim((string) ($_POST['email'] ?? ''));
 
             if ($name === '') {
                 $errors[] = 'Укажите имя студента.';
@@ -34,21 +46,19 @@ class StudentController
             }
 
             if (!$errors) {
-                Student::create($name, $email);
-                header('Location: index.php');
+                $this->users->create(new \App\Models\User(null, $name, $email));
+                header('Location: student.php');
                 exit;
             }
         }
 
-        require __DIR__ . '/../Views/students/create.php';
+        require APP_ROOT . '/app/Views/students/create.php';
     }
 
     public function statistics(): void
     {
-        $students = Student::all();
-        $totalStudents = count($students);
-        require __DIR__ . '/../Views/students/statistics.php';
-    }
-    
-}
+        $totalStudents = count($this->users->findAll());
 
+        require APP_ROOT . '/app/Views/students/statistics.php';
+    }
+}

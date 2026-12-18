@@ -1,30 +1,38 @@
 <?php
-require_once __DIR__ . '/../../core/Database.php';
 
-class Product
+declare(strict_types=1);
+
+namespace App\Models;
+
+final class Product
 {
-    public static function all(): array
+    public function __construct(
+        private ?int $id,
+        private string $title,
+        private string $price
+    ) {}
+
+    public static function fromArray(array $row): self
     {
-        $sql = 'SELECT id, title, price FROM products ORDER BY id DESC';
-        return Database::connection()->query($sql)->fetchAll();
+        return new self(
+            isset($row['id']) ? (int) $row['id'] : null,
+            (string) $row['title'],
+            (string) $row['price']
+        );
     }
 
-    public static function find(int $id): ?array
+    public function getId(): ?int
     {
-        $stmt = Database::connection()->prepare(
-            'SELECT id, title, price FROM products WHERE id = :id'
-        );
-        $stmt->execute(['id' => $id]);
-        $product = $stmt->fetch();
-
-        return $product === false ? null : $product;
+        return $this->id;
     }
 
-    public static function create(string $title, float $price): void
+    public function getTitle(): string
     {
-        $stmt = Database::connection()->prepare(
-            'INSERT INTO products (title, price) VALUES (:title, :price)'
-        );
-        $stmt->execute(['title' => $title, 'price' => $price]);
+        return $this->title;
+    }
+
+    public function getPrice(): string
+    {
+        return $this->price;
     }
 }

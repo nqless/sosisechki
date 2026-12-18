@@ -1,7 +1,9 @@
 /.osp
-/config/database.php
-.env
-/vendor/
-/storage/logs/*.log
+/.idea
+/.vscode
 .DS_Store
 Thumbs.db
+*.log
+.env
+/vendor/
+/config/database.php
